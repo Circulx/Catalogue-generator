@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: catalogue-engine-backend
+    runtime: docker
+    plan: free
+    # Specify paths relative to the repo root because we are using a subdirectory for backend
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+        placeholder: "Your OpenAI API Key (or OpenAI-compatible API key)"
+      - key: OPENAI_BASE_URL
+        value: "https://api.openai.com/v1"
+      - key: OPENAI_MODEL
+        value: "gpt-3.5-turbo"
+      - key: ALLOWED_ORIGINS
+        value: "http://localhost:5173"
+        placeholder: "Add your Vercel deployment URL here after deploying frontend (comma-separated)"

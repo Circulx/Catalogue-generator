@@ -146,9 +146,41 @@ POST /preview-catalogue
 
 ## 📦 Dependencies
 
-**Backend:** FastAPI · Uvicorn · Pydantic v2 · OpenAI SDK · WeasyPrint · python-dotenv
+**Backend:** FastAPI · Uvicorn · Pydantic v2 · OpenAI SDK · Playwright · python-dotenv
 
 **Frontend:** React 18 · Vite 5 · Tailwind CSS v4 · Axios
 
-> **Note on WeasyPrint (Windows):** You may need GTK3 runtime.
-> Install via: https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer/releases
+> **Note on Playwright (Local Development):** Playwright requires browser binaries. After running `pip install`, you must run `playwright install chromium` inside your virtual environment to download chromium.
+
+---
+
+## 🚀 Production Deployment
+
+This project is configured to deploy the **Backend on Render** (via Docker to support Playwright PDF generation) and the **Frontend on Vercel**.
+
+### 1. Deploy Backend to Render
+
+1. Create a free account on [Render](https://render.com/).
+2. Push your project code to a GitHub or GitLab repository.
+3. In the Render Dashboard, click **New +** and select **Blueprint**.
+4. Connect your repository. Render will automatically detect the `render.yaml` configuration.
+5. Provide the following environment variables (which Render will prompt for):
+   - `OPENAI_API_KEY`: Your OpenAI API key (or other OpenAI-compatible API provider key).
+   - `OPENAI_BASE_URL`: API Base URL (defaults to `https://api.openai.com/v1`).
+   - `OPENAI_MODEL`: Model name (defaults to `gpt-3.5-turbo`).
+   - `ALLOWED_ORIGINS`: Set this to your frontend URL once deployed on Vercel (e.g., `https://your-app.vercel.app`). You can update this after deploying the frontend.
+6. Click **Apply**. Render will build and deploy the Docker image (this will install Python, Playwright, and Chromium automatically).
+
+### 2. Deploy Frontend to Vercel
+
+1. Create a free account on [Vercel](https://vercel.com/).
+2. Click **Add New** > **Project** and import your repository.
+3. In the project configuration:
+   - **Root Directory**: Click *Edit* and select `frontend/app`.
+   - **Framework Preset**: Detects `Vite` automatically.
+   - **Build and Development Settings**: Defaults are fine (Build Command: `vite build`, Output Directory: `dist`).
+4. Under **Environment Variables**, add:
+   - `VITE_API_URL`: The URL of your backend service on Render (e.g., `https://catalogue-engine-backend.onrender.com`).
+5. Click **Deploy**.
+6. Once deployed, copy your Vercel deployment URL (e.g., `https://catalogue-engine-abc.vercel.app`), go back to your Render backend service, and update `ALLOWED_ORIGINS` to include this URL (comma-separated if you want to keep localhost as well).
+
